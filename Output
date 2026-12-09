@@ -1,0 +1,181 @@
+> # MATH 2265 Final Project: Data Center Floor Space and Power Capacity
+> #Kevin Rustia and Earvin Paras
+> 
+> # Entering the data
+> data <- data.frame(
++   building = c(
++     "PHX2 - Phoenix DC3", "Redhawk", "ASH2 - Lockridge DC2",
++     "ATL2 - Fayetteville DC1", "Columbus 4", "HIL2 - Hillsboro DC5",
++     "PHX2 - Phoenix DC2", "PHX2 - Phoenix DC5", "RIC2 - Richmond DC2",
++     "VA-3", "DFW20", "Ashburn 1", "HIL2 - Hillsboro DC2",
++     "HIL2 - Hillsboro DC3", "MAN1 - Manassas DC3", "PHX2 - Phoenix DC1",
++     "RIC2 - Richmond DC1", "SDC Quincy - Building E", "Switch Citadel 02",
++     "Switch Keep Campus 03", "IAD73 - Building M2", "PDX12",
++     "ASH2 - Lockridge DC1", "ASH3 - Shellhorn DC2", "ASH3 - Shellhorn DC1",
++     "HIL2 - Hillsboro DC1", "IAD42 - Building R", "NTT CH1 Campus",
++     "NTT SV1 Campus", "SFO4-B", "Stream ORDA CHI 1"
++   ),
++   floor_space = c(
++     368600, 336677, 272610, 444780, 256000, 332776, 286641, 334719,
++     341013, 389649, 108454, 455000, 332784, 332519, 272583, 337334,
++     332776, 211790, 316500, 278780, 264000, 552862, 308630, 300775,
++     310388, 331670, 433590, 226000, 160450, 62942, 131403
++   ),
++   power_mw = c(
++     45, 80, 22.5, 57, 49.95, 36, 36, 42, 36, 44, 10, 120, 36, 36,
++     15, 42, 36, 56, 55, 35, 16, 36, 55, 42, 42, 36, 48, 36, 16, 3.3, 31
++   )
++ )
+> 
+> # Check the data
+> head(data)
+                 building floor_space power_mw
+1      PHX2 - Phoenix DC3      368600    45.00
+2                 Redhawk      336677    80.00
+3    ASH2 - Lockridge DC2      272610    22.50
+4 ATL2 - Fayetteville DC1      444780    57.00
+5              Columbus 4      256000    49.95
+6    HIL2 - Hillsboro DC5      332776    36.00
+> summary(data)
+      building   floor_space        power_mw     
+ Length   :31   Min.   : 62942   Min.   :  3.30  
+ N.unique :31   1st Qu.:268292   1st Qu.: 35.50  
+ N.blank  : 0   Median :316500   Median : 36.00  
+ Min.nchar: 4   Mean   :304022   Mean   : 40.35  
+ Max.nchar:23   3rd Qu.:337006   3rd Qu.: 46.50  
+                Max.   :552862   Max.   :120.00  
+> 
+> # Basic statistics
+> mean(data$floor_space)
+[1] 304022.4
+> median(data$floor_space)
+[1] 316500
+> sd(data$floor_space)
+[1] 101617.5
+> 
+> mean(data$power_mw)
+[1] 40.34677
+> median(data$power_mw)
+[1] 36
+> sd(data$power_mw)
+[1] 21.44094
+> 
+> # Correlation between floor space and power capacity
+> cor(data$floor_space, data$power_mw)
+[1] 0.5618034
+> cor.test(data$floor_space, data$power_mw)
+
+	Pearson's product-moment correlation
+
+data:  data$floor_space and data$power_mw
+t = 3.6571, df = 29, p-value = 0.001006
+alternative hypothesis: true correlation is not equal to 0
+95 percent confidence interval:
+ 0.2590278 0.7640454
+sample estimates:
+      cor 
+0.5618034 
+
+> 
+> # Linear regression
+> # Floor space is divided by 100,000 to make the numbers easier to read.
+> data$floor_space_100k <- data$floor_space / 100000
+> 
+> # Calculate predicted values and errors
+> predicted_values <- fitted(model)
+> errors <- data$power_mw - predicted_values
+> 
+> # Error graph
+> plot(predicted_values, errors,
++      main = "Error Graph",
++      xlab = "Predicted Power Capacity (MW)",
++      ylab = "Error (Actual - Predicted)",
++      pch = 19,
++      col = "purple")
+> 
+> # Add a zero-error line
+> abline(h = 0, col = "red", lwd = 2)
+> 
+> model <- lm(power_mw ~ floor_space_100k, data = data)
+> summary(model)
+
+Call:
+lm(formula = power_mw ~ floor_space_100k, data = data)
+
+Residuals:
+    Min      1Q  Median      3Q     Max 
+-33.844  -7.755  -3.002   3.470  61.757 
+
+Coefficients:
+                 Estimate Std. Error t value Pr(>|t|)   
+(Intercept)         4.308     10.373   0.415  0.68096   
+floor_space_100k   11.854      3.241   3.657  0.00101 **
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+
+Residual standard error: 18.04 on 29 degrees of freedom
+Multiple R-squared:  0.3156,	Adjusted R-squared:  0.292 
+F-statistic: 13.37 on 1 and 29 DF,  p-value: 0.001006
+
+> 
+> #Prediction Errors
+> errors <- residuals(model)
+> 
+> #Error for every data center
+> errors
+           1            2            3            4            5            6            7            8 
+ -3.00170395  35.78240069 -14.12319302  -0.03196713  15.29573152  -7.75518061  -2.28640676  -1.98550092 
+           9           10           11           12           13           14           15           16 
+ -8.73158226  -6.49682091  -7.16438647  61.75656937  -7.75612892  -7.72471621 -21.61999248  -2.29547911 
+          17           18           19           20           21           22           23           24 
+ -7.75518061  26.58631875  13.17415207  -2.35457558 -19.60257651 -33.84384564  14.10705009   2.03817004 
+          25           26           27           28           29           30           31 
+  0.89865940  -7.62407702  -7.70552128   4.90188662  -7.32791449  -8.46946211  11.11527342 
+> 
+> #Average size of the errors
+> mean(abs(errors))
+[1] 11.97782
+> 
+> #Largest positive and negative errors
+> max(errors)
+[1] 61.75657
+> min(errors)
+[1] -33.84385
+> 
+> #Overall typical error
+> sqrt(mean(errors^2))
+[1] 17.44903
+> 
+> # Scatterplot with the regression line
+> plot(data$floor_space_100k, data$power_mw,
++      main = "Floor Space & Power Capacity of Data Centers",
++      xlab = "Floor space (100,000 square feet)",
++      ylab = "Power capacity (MW)",
++      pch = 19,
++      col = "blue")
+> abline(model, col = "red", lwd = 2)
+> 
+> #To bypass scientific notation
+> options(scipen=999)
+> 
+> #Histogram of floor space
+> hist(data$floor_space, main="Floor Space of Data Centers",
++      xlab="Floor space (square feet)",
++      col="lightblue")
+> 
+> #Histogram of power capacity
+> hist(data$power_mw,
++      main="Power Capacity of Data Centers",
++      xlab="Power capacity (MW)",
++      col="forestgreen")
+> 
+> #Boxplots
+> boxplot(data$floor_space,
++         main="Data Center Floor Space",
++         ylab="Square feet",
++         col="lightblue")
+> 
+> boxplot(data$power_mw,
++         main="Data Center Power Capacity",
++         ylab="Megawatts",
++         col="forestgreen")
